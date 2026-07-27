@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nate Anderson - interactive resume: career timeline and skills.">
+<meta name="color-scheme" content="light dark">
+<style>
+  html,body{margin:0;padding:0}
+  body{background:#f9f9f7}
+  @media (prefers-color-scheme:dark){
+    html:not([data-theme="light"]) body{background:#0d0d0d}
+  }
+  html[data-theme="dark"] body{background:#0d0d0d}
+</style>
+<title>Nate Anderson — Interactive Resume</title>
+<style>
+/* ---------- tokens ---------- */
+.viz-root{
+  color-scheme:light;
+  --surface-1:#fcfcfb; --page:#f9f9f7;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+  --wash:rgba(11,11,11,.04);
+  /* timeline — validated triple (all-pairs, both modes) */
+  --g-work:#2a78d6; --g-education:#eb6834; --g-volunteer:#1baf7a;
+  /* skills — disjoint validated triple */
+  --s-software:#eda100; --s-soft:#e87ba4; --s-interest:#4a3aa7;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --wash:rgba(255,255,255,.06);
+    --g-work:#3987e5; --g-education:#d95926; --g-volunteer:#199e70;
+    --s-software:#c98500; --s-soft:#d55181; --s-interest:#9085e9;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#1a1a19; --page:#0d0d0d;
+  --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+  --wash:rgba(255,255,255,.06);
+  --g-work:#3987e5; --g-education:#d95926; --g-volunteer:#199e70;
+  --s-software:#c98500; --s-soft:#d55181; --s-interest:#9085e9;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+.viz-root{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--page); color:var(--text-primary);
+  padding:20px 16px 48px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1080px;margin:0 auto}
+.card{
+  background:var(--surface-1); border:1px solid var(--border);
+  border-radius:12px; padding:20px; margin-bottom:20px;
+}
+h1{font-size:clamp(1.6rem,4vw,2.1rem);margin:0 0 2px;font-weight:650;letter-spacing:-.01em}
+h2{font-size:1.02rem;margin:0 0 3px;font-weight:620}
+.sub{color:var(--text-secondary);font-size:.85rem;margin:0 0 16px}
+.eyebrow{color:var(--text-secondary);font-size:.95rem;margin:0 0 10px;font-weight:500}
+
+/* ---------- header ---------- */
+.hdr{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.hdr img{
+  width:88px;height:88px;border-radius:10px;object-fit:cover;flex:none;
+  border:1px solid var(--border);
+}
+.hdr-main{flex:1 1 320px;min-width:0}
+.bio{color:var(--text-secondary);font-size:.92rem;margin:8px 0 0;max-width:62ch}
+.contacts{
+  display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;
+  font-size:.85rem;color:var(--text-secondary);
+}
+.contacts a,.contacts span{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none}
+.contacts a:hover{color:var(--text-primary);text-decoration:underline}
+.contacts svg{width:15px;height:15px;flex:none;stroke:var(--text-muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.chip{
+  font:inherit;font-size:.8rem;line-height:1;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 12px;border-radius:999px;cursor:pointer;
+  background:var(--surface-1);color:var(--text-secondary);
+  border:1px solid var(--border);
+}
+.chip:hover{background:var(--wash);color:var(--text-primary)}
+.chip[aria-pressed="true"]{color:var(--text-primary);border-color:var(--baseline);background:var(--wash)}
+.chip[aria-pressed="false"]{opacity:.5}
+.chip .key{width:10px;height:10px;border-radius:3px;flex:none}
+.chip:focus-visible,.trow:focus-visible,.srow:focus-visible{outline:2px solid var(--g-work);outline-offset:2px}
+.spacer{flex:1 1 auto}
+.linkbtn{
+  font:inherit;font-size:.78rem;background:none;border:0;cursor:pointer;
+  color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px;padding:6px 2px;
+}
+.linkbtn:hover{color:var(--text-primary)}
+
+/* ---------- selection banner ---------- */
+.banner{
+  display:none;align-items:center;gap:10px;flex-wrap:wrap;
+  font-size:.83rem;color:var(--text-secondary);
+  padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--wash);margin-bottom:14px;
+}
+.banner.on{display:flex}
+.banner b{color:var(--text-primary);font-weight:600}
+
+/* ---------- timeline ---------- */
+/* --lab lives on .tlwrap so the rows AND the axis share one scale origin */
+.tlwrap{--lab:300px}
+.axis{position:relative;height:17px;margin-left:var(--lab);font-size:.7rem;color:var(--text-muted)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.trow{
+  display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;
+  gap:0;border-radius:6px;cursor:pointer;position:relative;
+}
+.trow:hover{background:var(--wash)}
+.trow.dim{opacity:.28}
+.trow.sel{background:var(--wash)}
+/* Organisation and title share one line, separated by a muted pipe. Stacking
+   them made the row twice the height of the bar and left dead space around it. */
+.tlab{
+  display:flex;align-items:baseline;gap:6px;min-width:0;
+  padding:3px 12px 3px 6px;font-size:.78rem;line-height:1.2;
+  white-space:nowrap;overflow:hidden;
+}
+/* Both can ellipsize, but the title's shrink factor is 20x the org's, so the
+   title gives way first and the organisation name stays whole while it fits. */
+.tlab b{flex:0 1 auto;min-width:0;font-weight:600;color:var(--text-primary);
+  overflow:hidden;text-overflow:ellipsis}
+.tlab span{flex:0 20 auto;min-width:0;color:var(--text-muted);font-size:.73rem;
+  overflow:hidden;text-overflow:ellipsis}
+.tlab span::before{content:"|";color:var(--baseline);margin-right:6px}
+.track{position:relative;height:30px}
+.track::before{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px var(--tick));
+}
+.bar{
+  position:absolute;top:50%;transform:translateY(-50%);
+  height:14px;border-radius:4px;min-width:4px;
+}
+.trow.sel .bar{box-shadow:0 0 0 2px var(--surface-1),0 0 0 4px var(--baseline)}
+.bar.now::after{
+  content:"";position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;
+  background:var(--text-primary);border-radius:1px;
+}
+
+/* ---------- skills: packed bubbles ---------- */
+/* Circle AREA is proportional to depth (radius = sqrt(level)), so the marks
+   don't overstate differences the way diameter-scaled circles do. */
+.pack{display:block;width:100%;height:auto;overflow:visible}
+.bub{cursor:default}
+.bub .hit{fill:transparent}
+.bub .disc{transition:opacity .12s}
+.bub.dim{opacity:.13}
+.bub:hover .disc,.bub:focus-visible .disc{stroke:var(--text-primary);stroke-width:1.4}
+.bub:focus{outline:none}
+.bub text{
+  pointer-events:none;text-anchor:middle;
+  font-weight:560;letter-spacing:-.01em;
+}
+
+/* ---------- tooltip ---------- */
+.tip{
+  position:fixed;z-index:60;max-width:340px;pointer-events:none;opacity:0;
+  transition:opacity .09s;background:var(--surface-1);color:var(--text-primary);
+  border:1px solid var(--border);border-radius:9px;padding:11px 13px;
+  box-shadow:0 6px 22px rgba(0,0,0,.16);font-size:.79rem;
+}
+.tip.on{opacity:1}
+.tip .t-val{font-weight:640;font-size:.9rem;display:block;margin-bottom:1px}
+.tip .t-sub{color:var(--text-secondary);display:block}
+.tip .t-desc{color:var(--text-secondary);margin-top:7px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.tip .t-key{display:inline-block;width:14px;height:3px;border-radius:2px;
+  margin-right:6px;vertical-align:middle}
+
+/* ---------- table view ---------- */
+.tablewrap{display:none;overflow-x:auto;margin-top:14px}
+.tablewrap.on{display:block}
+table{border-collapse:collapse;font-size:.78rem;min-width:100%}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--grid);
+  vertical-align:top;white-space:nowrap}
+th{color:var(--text-secondary);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+td.wrapcell{white-space:normal;min-width:260px;color:var(--text-secondary)}
+
+.foot{color:var(--text-muted);font-size:.72rem;text-align:center;margin-top:6px}
+.foot a{color:inherit}
+
+@media (max-width:720px){
+  .tlwrap{--lab:0px}
+  .trow{grid-template-columns:1fr;padding:5px 6px 2px}
+  .tlab{padding:0 0 3px;flex-wrap:wrap;white-space:normal}
+  .tlab b,.tlab span{flex:0 1 auto;white-space:normal;overflow:visible}
+  .track{height:20px}
+  .axis{margin-left:6px}
+}
+</style>
+
+<div class="viz-root">
+<div class="wrap">
+
+  <!-- ============ header ============ -->
+  <header class="card hdr">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAAB//8AAKACAAQAAAABAAAA76ADAAQAAAABAAAA8AAAAAD/4QmNaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLwA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/PiA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA2LjAuMCI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgcGhvdG9zaG9wOlRyYW5zbWlzc2lvblJlZmVyZW5jZT0iYU5UMmxRYUJWd1lOb1JNV28wV1giLz4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8P3hwYWNrZXQgZW5kPSJ3Ij8+AP/tAGBQaG90b3Nob3AgMy4wADhCSU0EBAAAAAAAKBwBWgADGyVHHAIAAAIAAhwCZwAUYU5UMmxRYUJWd1lOb1JNV28wV1g4QklNBCUAAAAAABDfm0F/yfM99am85A7g8eX0/+ICHElDQ19QUk9GSUxFAAEBAAACDGxjbXMCEAAAbW50clJHQiBYWVogB9wAAQAZAAMAKQA5YWNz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" alt="Nate Anderson">
+    <div class="hdr-main">
+      <h1>Nate Anderson</h1>
+      <div class="sub" id="hdr-role"></div>
+      <p class="bio">MBA &amp; Navy veteran with experience in product management, marketing,
+        database analytics, finance &amp; sales. I possess a rare qualitative-quantitative
+        skillset &amp; am seeking to grow with a sustainability-focused, data-driven company.</p>
+      <div class="contacts">
+        <a href="mailto:nate@nathanlukeanderson.com">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          nate@nathanlukeanderson.com</a>
+        <a href="tel:+13036381979">
+          <svg viewBox="0 0 24 24"><path d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
+          303-638-1979</a>
+        <a href="https://www.nathanlukeanderson.com/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>
+          NathanLukeAnderson.com</a>
+        <a href="https://www.linkedin.com/in/andersonnathan" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 0 1 4 0v4"/></svg>
+          in/andersonnathan</a>
+        <a href="https://github.com/Mogulseeker" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M9 19c-4 1.4-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          @Mogulseeker</a>
+        <a href="https://twitter.com/Mogulseeker" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M22 4.5a8 8 0 0 1-2.4.7 4 4 0 0 0 1.8-2.2 8 8 0 0 1-2.6 1A4 4 0 0 0 12 6.7a11 11 0 0 1-8-4.1 4 4 0 0 0 1.2 5.3 4 4 0 0 1-1.8-.5 4 4 0 0 0 3.2 4 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8 8 0 0 1 2 19.5a11 11 0 0 0 18-9.8A8 8 0 0 0 22 4.5z"/></svg>
+          @Mogulseeker</a>
+        <span>
+          <svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          8917 Eagle River St, Littleton, CO 80125</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ timeline ============ -->
+  <section class="card">
+    <h2>Career timeline</h2>
+    <p class="sub" id="tl-sub"></p>
+
+    <div class="controls" id="tl-legend" role="group" aria-label="Filter roles by category"></div>
+
+    <div class="banner" id="banner">
+      <span>Highlighting the <b id="banner-n"></b> skills used at <b id="banner-org"></b>.</span>
+      <button class="linkbtn" id="banner-clear" type="button">Clear</button>
+    </div>
+
+    <div class="tlwrap">
+      <div class="tl" id="tl"></div>
+      <div class="axis" id="tl-axis"></div>
+    </div>
+
+    <div class="controls" style="margin:14px 0 0">
+      <button class="linkbtn" id="tl-table-btn" type="button" aria-expanded="false">Show as table</button>
+    </div>
+    <div class="tablewrap" id="tl-table"></div>
+  </section>
+
+  <!-- ============ skills ============ -->
+  <section class="card">
+    <h2>Skills &amp; interests</h2>
+    <p class="sub">Bubble area is proportional to self-rated depth. Select a role above to highlight the skills used there.</p>
+    <div id="sk" role="list"></div>
+    <div class="controls" style="margin:16px 0 0">
+      <button class="linkbtn" id="sk-table-btn" type="button" aria-expanded="false">Show as table</button>
+    </div>
+    <div class="tablewrap" id="sk-table"></div>
+  </section>
+
+  <p class="foot">Rebuilt from <em>Nate&rsquo;s Interactive Resume</em> Tableau workbook &middot; data current to <span id="gen"></span></p>
+</div>
+</div>
+
+<div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+(function(){
+"use strict";
+const DATA = {"roles":[{"org":"Definitive Healthcare","title":"Lead BI Architect","loc":"Remote","desc":"","start":"2023-06-01","end":null,"type":"Full-time","group":"Work"},{"org":"ViewRay","title":"Senior Data Scientist","loc":"Denver, CO","desc":"Reporting to the Senior Director of IT & Data Engineering; Managing ETL for log files from ViewRay's proprietary MRIdian systems - including maintaining legal HIPPA compliance; maintaining visualization for reporting in Tableau; providing predicative analysis, machine learning, and AI, on data for use in operational, financial, HR, and marketing capacities - with end users ranging from medical doctors and hospitals to Wall Street equity partners and internal HR/sales/marketing managers. Tools used include Tableau, Alteryx Desktop, Alteryx Analytics Suite, Python, R, NetSuite, Salesforce, etc.","start":"2022-12-27","end":"2023-05-31","type":"Full-time","group":"Work"},{"org":"Lytx","title":"Analytic Manager","loc":"San Diego, CA","desc":"Reported to the Director of Marketing Operations ; Took over standardized reports and streamlined and automated previously manual marketing reports; Supported competitive analysis reports with Salesforce data; Conducted lead and account-based funnel analysis (MEL-MQL-OPP, etc) and developed ROI frameworks around Channel, Campaign; assisted the product marketing team with allocating efforts around renewals and strategic product development based on competitive data.","start":"2021-06-26","end":"2022-12-01","type":"Full-time","group":"Work"},{"org":"Spectrum Enterprise","title":"Senior Data Analyst","loc":"Denver, CO","desc":"\u2022 Reporting to the Sr. Director of Client Experience. Representing the strategy/business side in a full Hadoop Datalake build out with engineering - including advising on MDM and Data Governance. \u2022 Working between the marketing, engineering and product teams on formulating strategies on data collection, data tracking in our customer platform, and customer survey design. \u2022 Working with the UI and Data Science teams, advising on both research design, principally in charge of data visualization in Tableau and automation in Alteryx, R, Teradata, and Oracle. \u2022 Qualitative advising on data strategy, End-user of Qualtrics and SalesForce. \u2022 Directing the sharepoint documentation of all data strategy including requirements gathering, QA tracking, and ERD Design.","start":"2019-03-15","end":"2021-06-26","type":"Full-time","group":"Work"},{"org":"Denver Public Schools","title":"Reading Tutor","loc":"Denver, CO","desc":"Spend one hour a week with educators teaching kids how to read","start":"2018-01-01","end":"2019-09-01","type":"Volunteer","group":"Volunteer"},{"org":"Registria","title":"Senior Business Intelligence Analyst","loc":"Denver, CO","desc":"Reporting directly to the CEO and charged with owning the Registria Buyers Insight Program - I make sense of the digital exhaust, delivering revenue-generating actionable insights to our clients that include price optimization, new product development, data QC and retailer optimization. I also manage the database reporting - hosted in AWS - for a host of clients with methodology ranging from standard live reporting to basic machine learning (such as clustering and RFM) and IoT. Highlights include: - Saw add-on sales attach rate for our main client improve to 6.7% compared to the industry baseline 1.81%. - Pricing analysis: setting pricing elasticity of demand curves for a program with over $9 million in revenue, by optimizing add-on sales revenue using decision modeling, price ratio analysis, program risk management, and marginal analysis. - Owning the Registria Buyers Insight Program, including a full Tableau Server and MySQL data-mart build-out which include data pulls, BI design, quarterly business reports, executive summaries, managing the email marketing for several fortune 500 clients. - Developing lists for targeted advertising, CRM database valuation, and recommending marketing spend. - Managing client reports and logins in Tableau, SQL queries and analytical R scripts in our Alteryx platform. - Improved dashboard performance by 300-400% by aggregating SQL and saved ~$60,000 per year by removing redundant licensing in a full server build out. - Detected CRM performance drops for a number of clients including a Fortune 500 Electronics company, typically seeing KPIs stabilize within the month. - Managing cross-departmental project documentation reports for clients with engineering and marketing teams in JIRA/Agile Methodology including ERD Documentation, Sequence Diagramming, and predicative analytics scripts.","start":"2017-02-01","end":"2019-03-15","type":"Full-time","group":"Work"},{"org":"CoCoStem","title":"Science Tutor","loc":"Denver, CO","desc":"Volunteered for CoCoSTEM - a program empowering middle school girls to get excited about careers in Science and Technology. Annually, various companies that operate in some tech capacity from around Denver Metro will build \u201cScience Clubhouses\u201d that represent science, technology, engineering, design/art, and math jobs available at their company. The goal is to encourage middle-school aged girls to explore a STEM-related career pathway.","start":"2017-02-01","end":"2017-02-02","type":"Volunteer","group":"Volunteer"},{"org":"Esurance","title":"Database Marketing Analyst Contract","loc":"Centennial, CO","desc":"Served as the lead Human Resources and Recruitment product marketing analyst; Responsible for a complete overhaul of the director's visualization reports to the VP of Human Resources; Joined data from multiple disparate sources with solid understanding of relational databases, automating data restructures in R and using Tableau for advanced statistical methods; Produced employee engagement surveys, reports on diversity, training programs, compliance, and employee performance; Developed predicative analytics for employee tenure, customer satisfaction, net promoter score, and customer lifetime value using heat mapping and k-means clustering; Technical writing: Provided full-time analysts with R scripts and process documentation/training manuals for use after I left.","start":"2016-06-01","end":"2016-12-23","type":"Full-time","group":"Work"},{"org":"Arrow Electronics","title":"MBA Intern (Digital Marketing Strategy)","loc":"Centennial, CO","desc":"Created ROI reports, dashboards, and Excel templates for marketing activities; Managed the analytics for the CRM Automation in Eloqua; Wrote, edited, and curated content for company blog and social media (ecsnamagazine.arrow.com); Tagged HTML keywords for better SEO analysis/implementation: reviewable tags moved from 4 to 80%, and regressed digital tags for actionable recommendations; Created digital media: four different \u2018five questions' videos in FinalCut, editing in photoshop, and infographics in piktochart.","start":"2015-06-08","end":"2016-05-07","type":"Full-time","group":"Work"},{"org":"University of Colorado Boulder","title":"Student","loc":"Boulder, CO","desc":"Master of Business Administration: Concentrations in Marketing and Data Science; Graduate research: What Makes A Course Great?: Supervised Learning and Predicative Analytics in CU Boulders Faculty Course Questionnaire Database; Analytics director, Leeds Net Impact Case Competition","start":"2014-09-12","end":"2016-05-07","type":"Education","group":"Education"},{"org":"Sola Salon Studios","title":"Operations and Marketing Consulting Work","loc":"Denver, CO","desc":"Cleaned up website and advised on CRM strategy; Helped CEO tackle real estate dispute by analyzing parking trends, creating a decision model template & negotiating down prorate rent.","start":"2014-06-01","end":"2014-08-01","type":"Contract","group":"Work"},{"org":"World Child Cancer USA","title":"Intern","loc":"Denver, CO","desc":"Connected businesses for fundraising, reported on digital media effectiveness, wrote case studies for stakeholders (Denver CO, March 2014 -Sep. 2014)","start":"2014-03-01","end":"2014-09-01","type":"Contract","group":"Work"},{"org":"Vail Resorts","title":"Alpine Sales Associate","loc":"Lone Tree, CO","desc":"Sold high-end alpine gear to high-value customers, meeting/exceeding 95% of daily sales goals; Worked close to full-time schedule while attending graduate school. Kept inventory of rental gear, cycle counts and LP.","start":"2013-06-01","end":"2015-01-01","type":"Full-time","group":"Work"},{"org":"MadeKnown","title":"Fundraiser","loc":"Lakewood, CO","desc":"Participated in fundraising on two separate occasions during the annual Made Known golf tournament at Arrowhead Golf Club in Littleton, Colorado. Made Known was a 501(c)3 that enables disenfranchised children with special needs in underdeveloped countries.","start":"2013-05-01","end":"2015-05-01","type":"Volunteer","group":"Volunteer"},{"org":"Various Entry-Level Jobs and Volunteer Work","title":"Other","loc":"None","desc":"None","start":"2012-05-05","end":"2013-06-01","type":"Early career","group":"Work"},{"org":"Starboard Group","title":"Intern","loc":"Highlands Ranch, CO","desc":"Managed donations for clients incl. two US Congressmen and a major 501(c) 4, edited campaign material, managed leads, called donors.","start":"2011-09-01","end":"2012-01-01","type":"Contract","group":"Work"},{"org":"National Sports Center fo the Disabled","title":"Fundraiser","loc":"Winter Park, CO","desc":"Participate annually in fundraising for / skiing in the Wells Fargo Cup ski race at Winter Park Resort in Winter Park, Colorado, having raised several thousand dollars.","start":"2011-02-01","end":"2014-02-01","type":"Volunteer","group":"Volunteer"},{"org":"University of Denver","title":"Student","loc":"Denver, CO","desc":"Major in International Economics, Cum Laude | Minors in Finance and Religious Studies; Graduated in top quartile of the class with several academic scholarships including the Evans Scholar and the Cherrington Global Scholars programs; Co-founder, Student Veterans of America Chapter ; Brother, Lambda Chi Alpha ; Member, Daniels Entrepreneurship Soceity.","start":"2009-09-13","end":"2012-05-05","type":"Education","group":"Education"},{"org":"Habitat For Humanity Jacksonville","title":"Public Affairs","loc":"Jacksonville, FL","desc":"Liaison between the US Navy and Habitat for Humanity Jacksonville. Worked on two separate real estate development projects between 2005 and 2006, providing manpower of over 100 sailors (over 2,000 man-hours) in the process of building over a dozen low-income homes for a Jacksonville community that included disabled veterans and international refugees.","start":"2005-06-01","end":"2006-06-01","type":"Volunteer","group":"Volunteer"},{"org":"US Navy","title":"Public Affairs NCO, Communications Specialist","loc":"Boston, MA","desc":"Served as a lead strategic communicator for the base and community, managing two subordinates ;Utilized mediums like Press Releases, photography, graphic design and a base newspaper/website with a distribution of over 5,000; Edited and laid out over 150 issues of the base paper and wrote 80 press releases distributed to Navy Newsstand and the Associated Press; Coordinated with local and national media, US Senators, & professional sports teams for media inquiries, base tours, and two major two air shows; Awarded the Navy-Marine Corps Achievement medal for service as communications specialist.","start":"2004-07-31","end":"2009-07-31","type":"Full-time","group":"Work"}],"skills":[{"name":"Tableau","level":25,"type":"Software"},{"name":"Agile/JIRA","level":15,"type":"Software"},{"name":"R and Rstudio","level":15,"type":"Software"},{"name":"SSMS","level":15,"type":"Software"},{"name":"Excel","level":15,"type":"Software"},{"name":"MySQL","level":8,"type":"Software"},{"name":"QuarkXpress","level":7,"type":"Software"},{"name":"Final Cut","level":6,"type":"Software"},{"name":"Photoshop","level":4,"type":"Software"},{"name":"Eloqua","level":6,"type":"Software"},{"name":"iCIMS","level":6,"type":"Software"},{"name":"Alteryx","level":15,"type":"Software"},{"name":"Dovetail","level":6,"type":"Software"},{"name":"DAPP","level":6,"type":"Software"},{"name":"Python","level":8,"type":"Software"},{"name":"Teradata","level":6,"type":"Software"},{"name":"Siverpop","level":6,"type":"Software"},{"name":"DayForce","level":4,"type":"Software"},{"name":"SalesForce","level":6,"type":"Software"},{"name":"Product Management","level":15,"type":"Soft Skill"},{"name":"Technical Writing","level":10,"type":"Soft Skill"},{"name":"ERD Design","level":10,"type":"Soft Skill"},{"name":"ETL Design","level":10,"type":"Soft Skill"},{"name":"Relationship Building","level":8,"type":"Soft Skill"},{"name":"Digital Marketing","level":15,"type":"Soft Skill"},{"name":"Strategic Communication","level":9,"type":"Soft Skill"},{"name":"Brand Management","level":10,"type":"Soft Skill"},{"name":"AP Style","level":15,"type":"Soft Skill"},{"name":"Copywriting & Editing","level":10,"type":"Soft Skill"},{"name":"CRM","level":15,"type":"Soft Skill"},{"name":"CLV","level":10,"type":"Soft Skill"},{"name":"Market Segmentation","level":15,"type":"Soft Skill"},{"name":"Skiing","level":15,"type":"Interest"},{"name":"Website Design","level":10,"type":"Interest"},{"name":"Cooking","level":8,"type":"Interest"},{"name":"Football","level":6,"type":"Interest"},{"name":"Baseball","level":6,"type":"Interest"},{"name":"Poker","level":4,"type":"Interest"},{"name":"Sustainable Enterprise","level":8,"type":"Interest"},{"name":"Video and Audio Editing","level":6,"type":"Interest"},{"name":"Statistical Programming","level":15,"type":"Interest"},{"name":"Live Music","level":15,"type":"Interest"},{"name":"Performing Arts","level":15,"type":"Interest"}],"links":{"Arrow Electronics":["AP Style","Agile/JIRA","Alteryx","Brand Management","CLV","CRM","Copywriting & Editing","ERD Design","ETL Design","Eloqua","Excel","Final Cut","Market Segmentation","MySQL","None","Photoshop","Product Management","R and Rstudio","SSMS","Sales","SalesForce","Tableau","Technical Writing"],"CoCoStem":["Digital Marketing","Excel","None","Photoshop","Relationship Building"],"Denver Public Schools":["Copywriting & Editing","Excel","None","Photoshop","Relationship Building"],"Esurance":["Agile/JIRA","Brand Management","CLV","CRM","DayForce","Digital Marketing","ERD Design","ETL Design","Excel","Market Segmentation","Photoshop","Product Management","R and Rstudio","SSMS","SalesForce","Tableau","Technical Writing","iCIMS"],"Habitat For Humanity Jacksonville":["Copywriting & Editing","Excel","None","Photoshop","Relationship Building","Strategic Communication"],"MadeKnown":["Excel","None","Photoshop","Relationship Building","Strategic Communication"],"National Sports Center fo the Disabled":["Excel","None","Photoshop","Relationship Building"],"Registria":["Agile/JIRA","Alteryx","Brand Management","CLV","CRM","DAPP","Dovetail","ERD Design","ETL Design","Eloqua","Excel","Market Segmentation","Photoshop","Product Management","Relationship Building","SSMS","SalesForce","Siverpop","Tableau","Technical Writing"],"Sola Salon Studios":["Copywriting & Editing","Eloqua","Excel","Final Cut","Market Segmentation","Photoshop","QuarkXpress","SalesForce","Tableau"],"Starboard Group":["CRM","Copywriting & Editing","Excel","None","Photoshop","Relationship Building","Strategic Communication"],"University of Colorado Boulder":["Alteryx","Excel","MySQL","Photoshop","R and Rstudio","Tableau","Teradata"],"University of Denver":["Excel","MySQL","Photoshop","Python","R and Rstudio","Strategic Communication","Tableau","Teradata"],"US Navy":["AP Style","Copywriting & Editing","Digital Marketing","Excel","Final Cut","None","Photoshop","QuarkXpress","Strategic Communication","Technical Writing"],"Vail Resorts":["Agile/JIRA","Excel","None","Photoshop","Product Management","Sales","Strategic Communication"],"Various Entry-Level Jobs and Volunteer Work":["Digital Marketing","Excel","None","Photoshop","Tableau"],"World Child Cancer USA":["AP Style","Digital Marketing","Excel","Final Cut","None","Photoshop","Sales"],"Spectrum Enterprise":["Agile/JIRA","Alteryx","ERD Design","ETL Design","Excel","Market Segmentation","Product Management","R and Rstudio","Relationship Building","SalesForce","Strategic Communication","Tableau","Technical Writing","Teradata"],"Lytx":["Alteryx","Brand Management","CLV","CRM","Digital Marketing","Excel","Market Segmentation","Product Management","Relationship Building","SSMS","SalesForce","Tableau","Technical Writing"],"ViewRay":["Alteryx","CRM","ERD Design","ETL Design","Excel","Product Management","Python","R and Rstudio","SSMS","SalesForce","Statistical Programming","Tableau","Technical Writing"],"Definitive Healthcare":["Alteryx","CRM","ERD Design","ETL Design","Excel","Product Management","Python","R and Rstudio","SSMS","SalesForce","Statistical Programming","Tableau","Technical Writing"]},"drafted":["Definitive Healthcare","Lytx","Spectrum Enterprise","ViewRay"],"generated":"2026-07-27"};
+
+const GROUPS = [
+  {id:"Work",       label:"Work",       varName:"--g-work"},
+  {id:"Education",  label:"Education",  varName:"--g-education"},
+  {id:"Volunteer",  label:"Volunteer",  varName:"--g-volunteer"}
+];
+const SKILL_TYPES = [
+  {id:"Software",   label:"Software",     varName:"--s-software"},
+  {id:"Soft Skill", label:"Soft skills",  varName:"--s-soft"},
+  {id:"Interest",   label:"Interests",    varName:"--s-interest"}
+];
+const groupVar = id => (GROUPS.find(g=>g.id===id)||GROUPS[0]).varName;
+const skillVar = id => (SKILL_TYPES.find(t=>t.id===id)||SKILL_TYPES[0]).varName;
+
+const $  = s => document.querySelector(s);
+const el = (tag, cls) => { const n=document.createElement(tag); if(cls) n.className=cls; return n; };
+
+/* ---------- dates ---------- */
+const TODAY = new Date();
+const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y, m-1, d); };
+const endOf = r => r.end ? parse(r.end) : TODAY;
+
+let MIN = Math.min(...DATA.roles.map(r=>parse(r.start).getTime()));
+let MAX = Math.max(...DATA.roles.map(r=>endOf(r).getTime()), TODAY.getTime());
+MIN = new Date(new Date(MIN).getFullYear(), 0, 1).getTime();
+MAX = new Date(new Date(MAX).getFullYear()+1, 0, 1).getTime();
+const pct = t => ((t-MIN)/(MAX-MIN))*100;
+
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = d => MONTHS[d.getMonth()]+" "+d.getFullYear();
+function duration(a,b){
+  let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());
+  if(m<1) return "under a month";
+  const y=Math.floor(m/12), r=m%12, p=[];
+  if(y) p.push(y+" yr"+(y>1?"s":""));
+  if(r) p.push(r+" mo");
+  return p.join(" ");
+}
+
+/* ---------- state ---------- */
+const active = new Set(GROUPS.map(g=>g.id));
+let selected = null;
+
+/* ---------- tooltip ---------- */
+const tip = $("#tip");
+function showTip(html, x, y){
+  tip.innerHTML = html;
+  tip.classList.add("on"); tip.setAttribute("aria-hidden","false");
+  const r = tip.getBoundingClientRect();
+  let left = x + 16, top = y + 16;
+  if(left + r.width  > innerWidth  - 10) left = x - r.width  - 16;
+  if(top  + r.height > innerHeight - 10) top  = Math.max(10, y - r.height - 16);
+  tip.style.left = Math.max(10,left)+"px";
+  tip.style.top  = top+"px";
+}
+const hideTip = () => { tip.classList.remove("on"); tip.setAttribute("aria-hidden","true"); };
+function tipRole(r){
+  const a=parse(r.start), b=endOf(r);
+  const t = el("div");
+  const v = el("span","t-val"); v.textContent = r.org;
+  const s1= el("span","t-sub"); s1.textContent = r.title;
+  const s2= el("span","t-sub");
+  s2.textContent = fmt(a)+" – "+(r.end?fmt(b):"present")+"  ·  "+duration(a,b);
+  const s3= el("span","t-sub"); s3.textContent = r.type + (r.loc ? "  ·  "+r.loc : "");
+  t.append(v,s1,s2,s3);
+  if(r.desc){ const d=el("div","t-desc"); d.textContent=r.desc; t.append(d); }
+  const key = el("span","t-key");
+  key.style.background = "var("+groupVar(r.group)+")";
+  v.prepend(key);
+  return t.innerHTML;
+}
+
+/* ---------- legend ---------- */
+function renderLegend(){
+  const box = $("#tl-legend"); box.textContent="";
+  GROUPS.forEach(g=>{
+    const n = DATA.roles.filter(r=>r.group===g.id).length;
+    const b = el("button","chip");
+    b.type="button";
+    b.setAttribute("aria-pressed", active.has(g.id) ? "true":"false");
+    const k = el("span","key"); k.style.background="var("+g.varName+")";
+    const s = el("span"); s.textContent = g.label+" ("+n+")";
+    b.append(k,s);
+    b.addEventListener("click",()=>{
+      if(active.has(g.id)){ if(active.size>1) active.delete(g.id); }
+      else active.add(g.id);
+      renderLegend(); renderTimeline(); renderTlTable();
+    });
+    box.append(b);
+  });
+  const sp = el("div","spacer"); box.append(sp);
+}
+
+/* ---------- timeline ---------- */
+function visibleRoles(){ return DATA.roles.filter(r=>active.has(r.group)); }
+
+function renderTimeline(){
+  const host = $("#tl"); host.textContent="";
+  const rows = visibleRoles();
+  $("#tl-sub").textContent =
+    rows.length+" roles · "+fmt(new Date(MIN))+" – present. Select a role to see the skills used there.";
+
+  rows.forEach(r=>{
+    const a=parse(r.start), b=endOf(r);
+    const row = el("div","trow");
+    row.tabIndex = 0;
+    row.setAttribute("role","button");
+    row.setAttribute("aria-pressed", selected===r.org ? "true":"false");
+    row.setAttribute("aria-label", r.org+", "+r.title+", "+fmt(a)+" to "+(r.end?fmt(b):"present"));
+    if(selected && selected!==r.org) row.classList.add("dim");
+    if(selected===r.org) row.classList.add("sel");
+
+    const lab = el("div","tlab");
+    const nm = el("b");   nm.textContent = r.org;
+    const tt = el("span");tt.textContent = r.title;
+    lab.append(nm,tt);
+
+    const track = el("div","track");
+    const bar = el("div","bar");
+    bar.style.left  = pct(a.getTime())+"%";
+    bar.style.width = Math.max(0.5, pct(b.getTime())-pct(a.getTime()))+"%";
+    bar.style.background = "var("+groupVar(r.group)+")";
+    if(!r.end) bar.classList.add("now");
+    track.append(bar);
+
+    row.append(lab,track);
+
+    const enter = e => showTip(tipRole(r), e.clientX, e.clientY);
+    row.addEventListener("pointerenter", enter);
+    row.addEventListener("pointermove",  enter);
+    row.addEventListener("pointerleave", hideTip);
+    row.addEventListener("focus", ()=>{
+      const q = row.getBoundingClientRect();
+      showTip(tipRole(r), q.left+20, q.top);
+    });
+    row.addEventListener("blur", hideTip);
+    const pick = () => { selected = (selected===r.org) ? null : r.org; syncSelection(); };
+    row.addEventListener("click", pick);
+    row.addEventListener("keydown", e=>{
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); }
+      if(e.key==="Escape"){ selected=null; syncSelection(); }
+    });
+
+    host.append(row);
+  });
+
+  renderAxis();
+}
+
+function renderAxis(){
+  const ax = $("#tl-axis"); ax.textContent="";
+  const y0 = new Date(MIN).getFullYear(), y1 = new Date(MAX).getFullYear();
+  const step = (y1-y0) > 16 ? 4 : 2;
+  for(let y=y0; y<=y1; y+=step){
+    const p = pct(new Date(y,0,1).getTime());
+    if(p<0||p>100) continue;
+    const s = el("span"); s.textContent = y; s.style.left = p+"%";
+    ax.append(s);
+  }
+  // Gridlines must sit on the same scale as the labels: one tick per `step`
+  // years, expressed as a percentage of the full span — NOT 100/(label count).
+  const tick = (step/(y1-y0))*100;
+  document.querySelectorAll(".track").forEach(t=>{
+    t.style.setProperty("--tick", tick+"%");
+  });
+}
+
+/* ---------- skills: packed bubbles ---------- */
+const SVGNS  = "http://www.w3.org/2000/svg";
+const MAXLVL = Math.max(...DATA.skills.map(s=>s.level));
+const svgEl  = (tag, attrs) => {
+  const n = document.createElementNS(SVGNS, tag);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+};
+const rootEl = document.querySelector(".viz-root");
+const resolve = name => getComputedStyle(rootEl).getPropertyValue(name).trim();
+
+/* Pick ink or white for a label sitting inside a coloured fill, by the fill's
+   relative luminance — so the text clears contrast on every slot in both modes. */
+function labelInk(color){
+  const m = color.match(/^#?([0-9a-f]{6})$/i);
+  if(!m) return "#ffffff";
+  const h = m[1];
+  const lin = i => {
+    const x = parseInt(h.substr(i,2),16)/255;
+    return x <= 0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055, 2.4);
+  };
+  const L = 0.2126*lin(0) + 0.7152*lin(2) + 0.0722*lin(4);
+  return L > 0.42 ? "#0b0b0b" : "#ffffff";
+}
+
+/* Greedy spiral packing: walk outward from the centre and take the first spot
+   where the circle clears every placed neighbour (plus the surface gap).
+   Candidate positions follow an ellipse (ASPECT), so the cluster comes out wide
+   and short and can use the full card width instead of being a tall disc.
+   Only the candidate path is stretched — collision stays euclidean. */
+const ASPECT = 2.5;
+function placeCircle(r, placed, gap){
+  if(!placed.length) return {x:0, y:0};
+  const k = (2*r + gap) / (2*Math.PI);
+  for(let a = 0; a < 900; ){
+    const rad = k*a, x = Math.cos(a)*rad*ASPECT, y = Math.sin(a)*rad;
+    let ok = true;
+    for(let i=0; i<placed.length; i++){
+      const p = placed[i], dx = x-p.x, dy = y-p.y, need = r + p.r + gap;
+      if(dx*dx + dy*dy < need*need){ ok = false; break; }
+    }
+    if(ok) return {x, y};
+    a += Math.max(0.02, (gap*0.6)/Math.max(rad, 1));
+  }
+  return {x:0, y:0};
+}
+
+/* Text is MEASURED, not estimated. A per-character width estimate is wrong by
+   enough to matter — uppercase runs like "CRM" and "SSMS" are far wider per
+   glyph than lowercase, which pushed labels outside their circles. This probe
+   reports each string's true width at font-size 100; width scales linearly with
+   font-size, so one measurement per unique string is enough. */
+function makeMeasurer(svg){
+  // The probe must sit inside a .bub so it inherits the SAME typography as the
+  // real labels (font-weight 560, negative letter-spacing). Measuring unstyled
+  // text underestimates width by ~20%, which is enough to push labels outside
+  // their circles even though the fitting maths is correct.
+  const holder = svgEl("g", {class:"bub", opacity:"0", "pointer-events":"none"});
+  const probe  = svgEl("text", {x:0, y:0, "font-size":100});
+  holder.append(probe);
+  svg.append(holder);
+  const cache = new Map();
+  return {
+    // Rough width per unit of font-size. Only ever used to COMPARE line splits
+    // against each other — see widthAt() for why it can't be trusted absolutely.
+    unitWidth(str){
+      if(!cache.has(str)){
+        probe.setAttribute("font-size", 100);
+        probe.textContent = str;
+        let w = 0;
+        try { w = probe.getComputedTextLength()/100; } catch(e){ w = 0; }
+        cache.set(str, w > 0 ? w : str.length*0.60);
+      }
+      return cache.get(str);
+    },
+    // Exact width at a specific font size. Text width is NOT linear in
+    // font-size — glyph advances are hinted and rounded per size, so measuring
+    // at 100 and scaling down under-reports real width by roughly 20%. Anything
+    // that decides whether a label fits has to measure at the size it will use.
+    widthAt(str, size){
+      probe.setAttribute("font-size", size);
+      probe.textContent = str;
+      try { return probe.getComputedTextLength(); } catch(e){ return str.length*size*0.72; }
+    },
+    done(){ holder.remove(); }
+  };
+}
+
+/* The half-chord available to line `i` — a circle narrows toward the top and
+   bottom, so each line is checked at its own vertical offset rather than
+   against a bounding box, which would overstate the room. */
+function halfChord(i, n, size, r){
+  const dy    = (i - (n-1)/2) * size * 1.16;
+  const reach = Math.abs(dy) + size*0.66;           // include the glyph's own height
+  return reach >= r ? 0 : Math.sqrt(r*r - reach*reach) * 0.94;
+}
+function linesFit(absWidths, size, r){              // absWidths are real widths
+  for(let i=0; i<absWidths.length; i++){
+    const half = halfChord(i, absWidths.length, size, r);
+    if(half <= 0 || absWidths[i]/2 > half) return false;
+  }
+  return true;
+}
+
+/* Largest font that fits `name` inside a circle of radius r, over 1–3 line
+   splits. The split is chosen with cheap relative estimates, then the size is
+   converged on with real measurements at the size being tried. Returns null
+   when nothing fits legibly — the tooltip and table view carry it then. */
+function fitLabel(name, r, measure){
+  const words = name.split(" ");
+  const splits = [[name]];
+  if(words.length > 1){
+    for(let i=1; i<words.length; i++)
+      splits.push([words.slice(0,i).join(" "), words.slice(i).join(" ")]);
+    if(words.length > 2)
+      splits.push([words[0], words[1], words.slice(2).join(" ")]);
+  }
+  const floor = r * 0.17;
+  const CAP   = r * 0.72;      // keep visible padding inside the disc
+
+  // Binary-search the largest fitting size for EACH split, measuring at the
+  // size being tried, then keep whichever split affords the biggest text. This
+  // naturally prefers two lines for long names instead of dropping the label.
+  let best = null;
+  splits.forEach(lines=>{
+    let lo = floor, hi = CAP, got = null;
+    for(let i=0; i<11; i++){
+      const mid    = (lo + hi) / 2;
+      const widths = lines.map(l=>measure.widthAt(l, mid));
+      if(linesFit(widths, mid, r)){ got = mid; lo = mid; } else hi = mid;
+    }
+    if(got && (!best || got > best.size)) best = {lines, size:got};
+  });
+  return best;
+}
+
+function renderSkills(){
+  const host = $("#sk"); host.textContent = "";
+
+  // Legend — identity never rests on colour alone.
+  const leg = el("div","controls");
+  leg.style.marginBottom = "6px";
+  SKILL_TYPES.forEach(t=>{
+    const n = DATA.skills.filter(s=>s.type===t.id).length;
+    const b = el("span","chip");
+    b.style.cursor = "default";
+    const k = el("span","key"); k.style.background = "var("+t.varName+")";
+    const s = el("span"); s.textContent = t.label+" ("+n+")";
+    b.append(k,s); leg.append(b);
+  });
+  host.append(leg);
+
+  // Largest first — greedy packing is much tighter that way.
+  const items = DATA.skills.slice().sort((a,b)=>
+    b.level - a.level || a.name.localeCompare(b.name));
+  const GAP = 0.14;                                   // the 2px surface gap
+  const placed = [];
+  items.forEach(s=>{
+    const r = Math.sqrt(s.level);
+    const p = placeCircle(r, placed, GAP);
+    placed.push({...s, r, x:p.x, y:p.y});
+  });
+
+  const minX = Math.min(...placed.map(p=>p.x-p.r)) - GAP;
+  const maxX = Math.max(...placed.map(p=>p.x+p.r)) + GAP;
+  const minY = Math.min(...placed.map(p=>p.y-p.r)) - GAP;
+  const maxY = Math.max(...placed.map(p=>p.y+p.r)) + GAP;
+
+  const svg = svgEl("svg", {
+    class: "pack",
+    viewBox: `${minX} ${minY} ${maxX-minX} ${maxY-minY}`,
+    role: "img",
+    "aria-label": `${placed.length} skills and interests, sized by self-rated depth`
+  });
+
+  // Append before building: getComputedTextLength only works once rendered.
+  host.append(svg);
+  const measure = makeMeasurer(svg);
+
+  const ink = {};
+  SKILL_TYPES.forEach(t=> ink[t.id] = labelInk(resolve(t.varName)));
+
+  placed.forEach(s=>{
+    const t = SKILL_TYPES.find(x=>x.id===s.type) || SKILL_TYPES[0];
+    const g = svgEl("g", {class:"bub", tabindex:"0", role:"listitem"});
+    g.dataset.skill = s.name;
+    g.setAttribute("aria-label",
+      `${s.name}, ${t.label}, depth ${s.level} of ${MAXLVL}`);
+
+    g.append(svgEl("circle", {
+      class:"disc", cx:s.x, cy:s.y, r:s.r, fill:"var("+t.varName+")"
+    }));
+
+    const lab = fitLabel(s.name, s.r, measure);
+    if(lab){
+      const txt = svgEl("text", {
+        x:s.x, fill:ink[s.type], "font-size":lab.size,
+        y: s.y - (lab.lines.length-1)*lab.size*0.58 + lab.size*0.34
+      });
+      lab.lines.forEach((line,i)=>{
+        const ts = svgEl("tspan", {x:s.x, dy: i ? lab.size*1.16 : 0});
+        ts.textContent = line;                       // untrusted label text
+        txt.append(ts);
+      });
+      g.append(txt);
+    }
+
+    // Hit target is larger than the mark — small bubbles are otherwise unhittable.
+    g.append(svgEl("circle", {class:"hit", cx:s.x, cy:s.y, r:Math.max(s.r, 1.6)}));
+
+    const enter = e => {
+      const d = el("div");
+      const v = el("span","t-val"); v.textContent = s.name;
+      const key = el("span","t-key"); key.style.background = "var("+t.varName+")";
+      v.prepend(key);
+      const a = el("span","t-sub");
+      a.textContent = t.label+" · depth "+s.level+" of "+MAXLVL;
+      d.append(v,a);
+      const orgs = Object.keys(DATA.links).filter(o=>DATA.links[o].includes(s.name));
+      if(orgs.length){
+        const u = el("div","t-desc");
+        u.textContent = "Used at: "+orgs.sort().join(", ");
+        d.append(u);
+      }
+      showTip(d.innerHTML, e.clientX, e.clientY);
+    };
+    g.addEventListener("pointerenter", enter);
+    g.addEventListener("pointermove",  enter);
+    g.addEventListener("pointerleave", hideTip);
+    g.addEventListener("focus", ()=>{
+      const q = g.getBoundingClientRect();
+      enter({clientX:q.left + q.width/2, clientY:q.top});
+    });
+    g.addEventListener("blur", hideTip);
+    svg.append(g);
+  });
+
+  measure.done();
+}
+
+/* ---------- selection ---------- */
+function syncSelection(){
+  const used = selected ? new Set(DATA.links[selected]||[]) : null;
+  document.querySelectorAll(".bub").forEach(n=>{
+    n.classList.toggle("dim", !!used && !used.has(n.dataset.skill));
+  });
+  const banner = $("#banner");
+  if(selected && used){
+    $("#banner-n").textContent   = used.size;
+    $("#banner-org").textContent = selected;
+    banner.classList.add("on");
+  } else banner.classList.remove("on");
+  renderTimeline();
+}
+$("#banner-clear").addEventListener("click", ()=>{ selected=null; syncSelection(); });
+
+/* ---------- tables ---------- */
+function buildTable(head, rows){
+  const t=el("table"), thead=el("thead"), tr=el("tr");
+  head.forEach(h=>{ const th=el("th"); th.textContent=h; tr.append(th); });
+  thead.append(tr); t.append(thead);
+  const tb=el("tbody");
+  rows.forEach(r=>{
+    const x=el("tr");
+    r.forEach(c=>{
+      const td=el("td");
+      if(typeof c==="object"&&c!==null){ td.textContent=c.v; td.className=c.cls||""; }
+      else td.textContent=c;
+      x.append(td);
+    });
+    tb.append(x);
+  });
+  t.append(tb); return t;
+}
+function renderTlTable(){
+  const host=$("#tl-table"); host.textContent="";
+  const rows = visibleRoles().map(r=>{
+    const a=parse(r.start), b=endOf(r);
+    return [r.org, r.title, r.type, {v:fmt(a),cls:"num"},
+            {v:r.end?fmt(b):"Present",cls:"num"}, {v:duration(a,b),cls:"num"},
+            r.loc||"", {v:(DATA.links[r.org]||[]).join(", "), cls:"wrapcell"}];
+  });
+  host.append(buildTable(
+    ["Organization","Title","Type","Start","End","Duration","Location","Skills used"], rows));
+}
+function renderSkTable(){
+  const host=$("#sk-table"); host.textContent="";
+  const rows = DATA.skills
+    .slice().sort((a,b)=>a.type.localeCompare(b.type)||b.level-a.level)
+    .map(s=>[s.name, s.type, {v:s.level,cls:"num"},
+      {v:Object.keys(DATA.links).filter(o=>DATA.links[o].includes(s.name)).sort().join(", "),cls:"wrapcell"}]);
+  host.append(buildTable(["Skill","Category","Depth","Used at"], rows));
+}
+function wireTable(btn, box, label){
+  btn.addEventListener("click", ()=>{
+    const on = box.classList.toggle("on");
+    btn.setAttribute("aria-expanded", on?"true":"false");
+    btn.textContent = on ? "Hide "+label : "Show as table";
+  });
+}
+wireTable($("#tl-table-btn"), $("#tl-table"), "table");
+wireTable($("#sk-table-btn"), $("#sk-table"), "table");
+
+/* ---------- go ---------- */
+const current = DATA.roles.find(r=>!r.end) || DATA.roles[0];
+$("#hdr-role").textContent = current.title+" · "+current.org+(current.loc?" · "+current.loc:"");
+$("#gen").textContent = DATA.generated;
+
+renderLegend();
+renderTimeline();
+renderSkills();
+renderTlTable();
+renderSkTable();
+addEventListener("resize", renderAxis);
+
+/* Label ink is derived from the resolved fill, so re-render the pack when the
+   theme flips — otherwise the in-bubble text keeps the old mode's contrast. */
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const onScheme = () => { renderSkills(); syncSelection(); };
+dark.addEventListener ? dark.addEventListener("change", onScheme)
+                      : dark.addListener(onScheme);
+})();
+</script>
+
+<style>
+/* Compact build — same markup and data, tighter vertical rhythm for embedding
+   in a fixed-height frame. Overrides only spacing/size; no color changes, so
+   the validated palettes are untouched. */
+.viz-root{padding:10px 10px 18px}
+.card{padding:13px 14px;margin-bottom:10px;border-radius:9px}
+
+/* header */
+.hdr{gap:13px}
+.hdr img{width:58px;height:58px;border-radius:8px}
+h1{font-size:1.32rem;margin-bottom:0}
+h2{font-size:.94rem}
+.sub{font-size:.78rem;margin-bottom:10px}
+.bio{font-size:.83rem;margin-top:5px;max-width:70ch}
+.contacts{gap:5px 14px;margin-top:9px;font-size:.78rem}
+.contacts svg{width:13px;height:13px}
+
+/* controls */
+.controls{gap:6px;margin-bottom:11px}
+.chip{padding:5px 10px;font-size:.75rem}
+.banner{padding:7px 10px;font-size:.78rem;margin-bottom:10px}
+
+/* Timeline — the row height was being set by the two-line label, not the bar,
+   which left ~21px of dead space around a 10px bar. Collapsing the label to a
+   single line lets the row shrink to the track height and the bars sit close. */
+.tlwrap{--lab:284px}
+.track{height:17px}
+.bar{height:11px;border-radius:3px}
+.tlab{
+  display:flex;align-items:baseline;gap:6px;
+  padding:0 10px 0 4px;font-size:.73rem;line-height:1.15;
+  white-space:nowrap;overflow:hidden;
+}
+/* Both can ellipsize, but the title's shrink factor is 20x the org's, so the
+   title gives way first and the organisation name stays whole as long as it fits. */
+.tlab b{display:inline;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tlab span{display:inline;flex:0 20 auto;font-size:.68rem;min-width:0;
+  overflow:hidden;text-overflow:ellipsis}
+.axis{height:14px;font-size:.66rem}
+
+/* skills — the pack is packed wide, so it needs no height cap here */
+
+.foot{font-size:.68rem;margin-top:2px}
+
+@media (max-width:720px){
+  .tlwrap{--lab:0px}
+  .track{height:18px}
+}
+</style>
+
+</html>

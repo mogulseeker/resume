@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Achieving eHealth - presentation by Nate Anderson.">
+<meta name="color-scheme" content="light dark">
+<style>
+  html,body{margin:0;padding:0}
+  body{background:#f9f9f7}
+  @media (prefers-color-scheme:dark){
+    html:not([data-theme="light"]) body{background:#0d0d0d}
+  }
+  html[data-theme="dark"] body{background:#0d0d0d}
+</style>
+<title>Achieving eHealth — Nate Anderson</title>
+<style>
+/* ---------- tokens ---------- */
+.viz-root{
+  color-scheme:light;
+  --surface-1:#fcfcfb; --page:#f9f9f7;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+  --border:rgba(11,11,11,.10);
+  --wash:rgba(11,11,11,.04);
+  --accent:#2a78d6;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#898781;
+    --border:rgba(255,255,255,.10);
+    --wash:rgba(255,255,255,.06);
+    --accent:#3987e5;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#1a1a19; --page:#0d0d0d;
+  --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#898781;
+  --border:rgba(255,255,255,.10);
+  --wash:rgba(255,255,255,.06);
+  --accent:#3987e5;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+.viz-root{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--page); color:var(--text-primary);
+  padding:20px 16px 48px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1080px;margin:0 auto}
+.card{
+  background:var(--surface-1); border:1px solid var(--border);
+  border-radius:12px; padding:20px; margin-bottom:20px;
+}
+h1{font-size:clamp(1.6rem,4vw,2.1rem);margin:0 0 2px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--text-secondary);font-size:.85rem;margin:0 0 16px}
+.foot{color:var(--text-muted);font-size:.8rem;margin:24px 0 0;text-align:center}
+a{color:var(--accent)}
+
+/* ---------- back link ---------- */
+.back{
+  display:inline-block;margin:0 0 14px;font-size:.85rem;
+  color:var(--text-secondary);text-decoration:none;
+}
+.back:hover{color:var(--text-primary);text-decoration:underline}
+
+/* ---------- pdf viewer ---------- */
+.pdfwrap{
+  position:relative;width:100%;padding-top:75%;   /* 792x594 = 4:3 */
+  border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;background:var(--wash);
+}
+.pdfwrap object{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fallback{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;padding:24px;
+  text-align:center;color:var(--text-secondary);font-size:.9rem;
+}
+.btn{
+  display:inline-block;padding:9px 16px;border-radius:8px;
+  background:var(--accent);color:#fff;text-decoration:none;
+  font-size:.88rem;font-weight:550;
+}
+/* phones: a 75% ratio box gets uselessly short, and mobile browsers
+   often refuse to render PDFs in an iframe at all */
+@media (max-width:640px){
+  .pdfwrap{padding-top:0;height:70vh}
+}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+  <a class="back" href="resume.html">&larr; Back to resume</a>
+
+  <header>
+    <h1>Achieving eHealth</h1>
+    <p class="sub">
+      12 slides &middot;
+      <a href="achieving-ehealth.pdf" download>Download PDF</a> (1.3&nbsp;MB)
+    </p>
+  </header>
+
+  <section class="card" style="padding:12px">
+    <div class="pdfwrap">
+      <!-- <object> renders its inner content only when the browser can't
+           display the PDF itself - which is the common case on mobile -->
+      <object data="achieving-ehealth.pdf#view=FitH"
+              type="application/pdf"
+              title="Achieving eHealth &mdash; presentation slides">
+        <div class="fallback">
+          <p style="margin:0">Your browser can&rsquo;t display the PDF inline.</p>
+          <a class="btn" href="achieving-ehealth.pdf">Open the deck</a>
+        </div>
+      </object>
+    </div>
+  </section>
+
+  <p class="foot">Nate Anderson</p>
+
+</div>
+</div>
+</body>
+</html>
