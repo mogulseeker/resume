@@ -383,21 +383,6 @@
    "type": "Interest"
   },
   {
-   "name": "Baseball",
-   "level": 6,
-   "type": "Interest"
-  },
-  {
-   "name": "Poker",
-   "level": 4,
-   "type": "Interest"
-  },
-  {
-   "name": "Sustainable Enterprise",
-   "level": 8,
-   "type": "Interest"
-  },
-  {
    "name": "Video and Audio Editing",
    "level": 6,
    "type": "Interest"
@@ -416,6 +401,56 @@
    "name": "Performing Arts",
    "level": 15,
    "type": "Interest"
+  },
+  {
+   "name": "Cycling",
+   "level": 18,
+   "type": "Interest"
+  },
+  {
+   "name": "Ice Hockey",
+   "level": 12,
+   "type": "Interest"
+  },
+  {
+   "name": "Snowflake",
+   "level": 15,
+   "type": "Software"
+  },
+  {
+   "name": "DataBricks",
+   "level": 12,
+   "type": "Software"
+  },
+  {
+   "name": "LLMs/Agentic AI",
+   "level": 15,
+   "type": "Software"
+  },
+  {
+   "name": "BigQuery",
+   "level": 12,
+   "type": "Software"
+  },
+  {
+   "name": "Data Governance",
+   "level": 15,
+   "type": "Software"
+  },
+  {
+   "name": "Stakeholder Management",
+   "level": 15,
+   "type": "Soft Skill"
+  },
+  {
+   "name": "Project Management",
+   "level": 15,
+   "type": "Soft Skill"
+  },
+  {
+   "name": "Sales",
+   "level": 10,
+   "type": "Soft Skill"
   }
  ],
  "links": {
@@ -434,7 +469,6 @@
    "Final Cut",
    "Market Segmentation",
    "MySQL",
-   "None",
    "Photoshop",
    "Product Management",
    "R and Rstudio",
@@ -447,14 +481,12 @@
   "CoCoStem": [
    "Digital Marketing",
    "Excel",
-   "None",
    "Photoshop",
    "Relationship Building"
   ],
   "Denver Public Schools": [
    "Copywriting & Editing",
    "Excel",
-   "None",
    "Photoshop",
    "Relationship Building"
   ],
@@ -481,21 +513,18 @@
   "Habitat For Humanity Jacksonville": [
    "Copywriting & Editing",
    "Excel",
-   "None",
    "Photoshop",
    "Relationship Building",
    "Strategic Communication"
   ],
   "MadeKnown": [
    "Excel",
-   "None",
    "Photoshop",
    "Relationship Building",
    "Strategic Communication"
   ],
   "National Sports Center fo the Disabled": [
    "Excel",
-   "None",
    "Photoshop",
    "Relationship Building"
   ],
@@ -536,7 +565,6 @@
    "CRM",
    "Copywriting & Editing",
    "Excel",
-   "None",
    "Photoshop",
    "Relationship Building",
    "Strategic Communication"
@@ -566,7 +594,6 @@
    "Digital Marketing",
    "Excel",
    "Final Cut",
-   "None",
    "Photoshop",
    "QuarkXpress",
    "Strategic Communication",
@@ -575,7 +602,6 @@
   "Vail Resorts": [
    "Agile/JIRA",
    "Excel",
-   "None",
    "Photoshop",
    "Product Management",
    "Sales",
@@ -584,7 +610,6 @@
   "Various Entry-Level Jobs and Volunteer Work": [
    "Digital Marketing",
    "Excel",
-   "None",
    "Photoshop",
    "Tableau"
   ],
@@ -593,21 +618,23 @@
    "Digital Marketing",
    "Excel",
    "Final Cut",
-   "None",
    "Photoshop",
    "Sales"
   ],
   "Spectrum Enterprise": [
    "Agile/JIRA",
    "Alteryx",
+   "Data Governance",
    "ERD Design",
    "ETL Design",
    "Excel",
    "Market Segmentation",
    "Product Management",
+   "Project Management",
    "R and Rstudio",
    "Relationship Building",
    "SalesForce",
+   "Stakeholder Management",
    "Strategic Communication",
    "Tableau",
    "Technical Writing",
@@ -622,9 +649,11 @@
    "Excel",
    "Market Segmentation",
    "Product Management",
+   "Project Management",
    "Relationship Building",
    "SSMS",
    "SalesForce",
+   "Stakeholder Management",
    "Tableau",
    "Technical Writing"
   ],
@@ -645,15 +674,22 @@
   ],
   "Definitive Healthcare": [
    "Alteryx",
+   "BigQuery",
    "CRM",
+   "Data Governance",
+   "DataBricks",
    "ERD Design",
    "ETL Design",
    "Excel",
+   "LLMs/Agentic AI",
    "Product Management",
+   "Project Management",
    "Python",
    "R and Rstudio",
    "SSMS",
    "SalesForce",
+   "Snowflake",
+   "Stakeholder Management",
    "Statistical Programming",
    "Tableau",
    "Technical Writing"
