@@ -7,48 +7,48 @@
 <meta name="color-scheme" content="light dark">
 <style>
   html,body{margin:0;padding:0}
-  body{background:#f9f9f7}
+  body{background:#D6CBBA}
   @media (prefers-color-scheme:dark){
-    html:not([data-theme="light"]) body{background:#0d0d0d}
+    html:not([data-theme="light"]) body{background:#1A1715}
   }
-  html[data-theme="dark"] body{background:#0d0d0d}
+  html[data-theme="dark"] body{background:#1A1715}
 </style>
 <title>Nate Anderson — Interactive Resume</title>
 <style>
 /* ---------- tokens ---------- */
 .viz-root{
   color-scheme:light;
-  --surface-1:#fcfcfb; --page:#f9f9f7; --surface-1-rgb:252,252,251;
-  --tip-bg:rgba(255,255,255,.9); --tip-ring:rgba(11,11,11,.18);
-  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
-  --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
-  --wash:rgba(11,11,11,.04);
-  /* timeline — validated triple (all-pairs, both modes) */
-  --g-work:#2a78d6; --g-education:#eb6834; --g-volunteer:#1baf7a;
-  /* skills — disjoint validated triple */
-  --s-software:#eda100; --s-soft:#e87ba4; --s-interest:#4a3aa7;
+  --surface-1:#E9E2D6; --page:#D6CBBA; --surface-1-rgb:233,226,214;
+  --tip-bg:rgba(247,243,236,.9); --tip-ring:rgba(42,36,28,.20);
+  --text-primary:#2A241C; --text-secondary:#5A5044; --text-muted:#8A7F70;
+  --grid:#D8CFC0; --baseline:#B9AD99; --border:rgba(42,36,28,.14);
+  --wash:rgba(42,36,28,.05);
+  /* timeline — terracotta/ocean/plum, validated all-pairs on the taupe surface */
+  --g-work:#C1651C; --g-education:#1E6FA6; --g-volunteer:#7A3B63;
+  /* skills — olive/wine/indigo, disjoint from the timeline triple */
+  --s-software:#6E7B1E; --s-soft:#9B3350; --s-interest:#4A4FA8;
 }
 @media (prefers-color-scheme:dark){
   :root:where(:not([data-theme="light"])) .viz-root{
     color-scheme:dark;
-    --surface-1:#1a1a19; --page:#0d0d0d; --surface-1-rgb:26,26,25;
-    --tip-bg:rgba(42,42,40,.9); --tip-ring:rgba(255,255,255,.20);
-    --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#898781;
-    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
-    --wash:rgba(255,255,255,.06);
-    --g-work:#3987e5; --g-education:#d95926; --g-volunteer:#199e70;
-    --s-software:#c98500; --s-soft:#d55181; --s-interest:#9085e9;
+    --surface-1:#262220; --page:#1A1715; --surface-1-rgb:38,34,32;
+    --tip-bg:rgba(51,46,42,.9); --tip-ring:rgba(245,239,230,.20);
+    --text-primary:#F5EFE6; --text-secondary:#C4B8A6; --text-muted:#948877;
+    --grid:#35302B; --baseline:#453E37; --border:rgba(245,239,230,.12);
+    --wash:rgba(245,239,230,.06);
+    --g-work:#C97539; --g-education:#4593C8; --g-volunteer:#A05C86;
+    --s-software:#8D9C3C; --s-soft:#BC5271; --s-interest:#7C82D0;
   }
 }
 :root[data-theme="dark"] .viz-root{
   color-scheme:dark;
-  --surface-1:#1a1a19; --page:#0d0d0d; --surface-1-rgb:26,26,25;
-    --tip-bg:rgba(42,42,40,.9); --tip-ring:rgba(255,255,255,.20);
-  --text-primary:#fff; --text-secondary:#c3c2b7; --text-muted:#898781;
-  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
-  --wash:rgba(255,255,255,.06);
-  --g-work:#3987e5; --g-education:#d95926; --g-volunteer:#199e70;
-  --s-software:#c98500; --s-soft:#d55181; --s-interest:#9085e9;
+  --surface-1:#262220; --page:#1A1715; --surface-1-rgb:38,34,32;
+  --tip-bg:rgba(51,46,42,.9); --tip-ring:rgba(245,239,230,.20);
+  --text-primary:#F5EFE6; --text-secondary:#C4B8A6; --text-muted:#948877;
+  --grid:#35302B; --baseline:#453E37; --border:rgba(245,239,230,.12);
+  --wash:rgba(245,239,230,.06);
+  --g-work:#C97539; --g-education:#4593C8; --g-volunteer:#A05C86;
+  --s-software:#8D9C3C; --s-soft:#BC5271; --s-interest:#7C82D0;
 }
 
 /* ---------- base ---------- */
@@ -484,7 +484,7 @@ function labelInk(color){
     return x <= 0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055, 2.4);
   };
   const L = 0.2126*lin(0) + 0.7152*lin(2) + 0.0722*lin(4);
-  return L > 0.42 ? "#0b0b0b" : "#ffffff";
+  return L > 0.42 ? "#2A241C" : "#FBF7F0";   // warm ink / warm white, to match the earthy palette
 }
 
 /* Greedy spiral packing: walk outward from the centre and take the first spot
